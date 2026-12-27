@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_dye",
+  "dye": "#minecraft:dyes",
+  "group": "dyed_tackle",
+  "result": {
+    "id": "aquaculture:fishing_line"
+  },
+  "target": "aquaculture:fishing_line"
+}
