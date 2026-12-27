@@ -81,7 +81,7 @@ public class TackleBoxContainer extends AbstractContainerMenu {
             //Tackle Box
             for (int column = 0; column < collumns; ++column) {
                 for (int row = 0; row < rows; ++row) {
-                    this.addSlot(new ResourceHandlerSlot(tackleBoxCapability, slotModifier, 1 + row + column * collumns, 8 + row * 18, 8 + column * 18) {
+                    this.addSlot(new ResourceHandlerSlot(tackleBoxCapability, slotModifier, 1 + row + column * collumns, 8 + row * 18, 8 + column * 18, Slot.Section.CONTAINER) {
                         @Override
                         public boolean mayPlace(@Nonnull ItemStack stack) {
                             return TackleBoxBlockEntity.canBePutInTackleBox(stack);
@@ -90,15 +90,7 @@ public class TackleBoxContainer extends AbstractContainerMenu {
                 }
             }
 
-            for (int column = 0; column < 3; ++column) {
-                for (int row = 0; row < 9; ++row) {
-                    this.addSlot(new Slot(playerInventory, row + column * 9 + 9, 8 + row * 18, 90 + column * 18));
-                }
-            }
-
-            for (int row = 0; row < 9; ++row) {
-                this.addSlot(new Slot(playerInventory, row, 8 + row * 18, 148));
-            }
+            this.addStandardInventorySlots(playerInventory, 8, 90);
         }
     }
 
@@ -115,11 +107,12 @@ public class TackleBoxContainer extends AbstractContainerMenu {
         if (slot != null && slot.hasItem()) {
             ItemStack slotStack = slot.getItem();
             transferStack = slotStack.copy();
-            if (index < this.rows * this.collumns) {
-                if (!this.moveItemStackTo(slotStack, this.rows * this.collumns, this.slots.size(), true)) {
+            int tackleBoxSlots = this.slots.size() - Inventory.INVENTORY_SIZE;
+            if (index < tackleBoxSlots) {
+                if (!this.moveItemStackTo(slotStack, tackleBoxSlots, this.slots.size(), true)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (!this.moveItemStackTo(slotStack, 0, this.rows * this.collumns, false)) {
+            } else if (!this.moveItemStackTo(slotStack, 0, tackleBoxSlots, false)) {
                 return ItemStack.EMPTY;
             }
             if (slotStack.isEmpty()) {

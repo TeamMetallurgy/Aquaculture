@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -52,7 +53,7 @@ public class TackleBoxBlock extends BaseEntityBlock implements SimpleWaterlogged
     private static final VoxelShape EAST_WEST = Block.box(3.9D, 0.0D, 0.8D, 12.2D, 9.0D, 15.2D);
 
     public TackleBoxBlock(BlockBehaviour.Properties properties) {
-        super(properties.mapColor(MapColor.METAL).strength(4.0F, 5.0F).sound(SoundType.METAL));
+        super(properties.mapColor(MapColor.METAL).strength(4.0F, 5.0F).sound(BlockSoundSets.METAL));
         this.registerDefaultState(this.getStateDefinition().any().setValue(FACING, Direction.NORTH).setValue(WATERLOGGED, false));
     }
 
@@ -100,7 +101,7 @@ public class TackleBoxBlock extends BaseEntityBlock implements SimpleWaterlogged
                         level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.6F, 0.8F);
                     }
                 } else {
-                    serverPlayer.openMenu(container, pos);
+                    serverPlayer.openMenu(container);
                 }
             }
             return InteractionResult.SUCCESS;
@@ -137,7 +138,7 @@ public class TackleBoxBlock extends BaseEntityBlock implements SimpleWaterlogged
     @Override
     @Nonnull
     public FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
     @Override

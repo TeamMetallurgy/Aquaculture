@@ -7,7 +7,7 @@ import com.teammetallurgy.aquaculture.block.TackleBoxBlock;
 import com.teammetallurgy.aquaculture.block.WormFarmBlock;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -19,7 +19,7 @@ import java.util.function.Function;
 public class AquaBlocks {
     public static final DeferredRegister.Blocks BLOCK_DEFERRED = DeferredRegister.createBlocks(Aquaculture.MOD_ID);
     public static final DeferredBlock<Block> FARMLAND = register(FarmlandMoistBlock::new, "farmland", false);
-    public static final DeferredBlock<Block> NEPTUNIUM_BLOCK = register(p -> new Block(p.mapColor(MapColor.COLOR_CYAN).strength(5.0F, 6.0F).sound(SoundType.METAL)), "neptunium_block");
+    public static final DeferredBlock<Block> NEPTUNIUM_BLOCK = register(p -> new Block(p.mapColor(MapColor.COLOR_CYAN).strength(5.0F, 6.0F).sound(BlockSoundSets.METAL)), "neptunium_block");
     public static final DeferredBlock<Block> NEPTUNES_BOUNTY = register(p -> new NeptunesBountyBlock(AquaBlockEntities.NEPTUNES_BOUNTY::get, p), "neptunes_bounty");
     public static final DeferredBlock<Block> TACKLE_BOX = register(TackleBoxBlock::new, "tackle_box");
     public static final DeferredBlock<Block> WORM_FARM = register(WormFarmBlock::new, "worm_farm");

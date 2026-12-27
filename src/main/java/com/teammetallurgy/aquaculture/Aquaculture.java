@@ -2,7 +2,6 @@ package com.teammetallurgy.aquaculture;
 
 import com.teammetallurgy.aquaculture.api.AquacultureAPI;
 import com.teammetallurgy.aquaculture.api.fishing.Hooks;
-import com.teammetallurgy.aquaculture.client.ClientHandler;
 import com.teammetallurgy.aquaculture.init.*;
 import com.teammetallurgy.aquaculture.item.crafting.ConditionFactory;
 import com.teammetallurgy.aquaculture.loot.AquaBiomeModifiers;
@@ -17,7 +16,6 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
@@ -44,7 +42,6 @@ public class Aquaculture {
     public Aquaculture(ModContainer modContainer, IEventBus modBus) {
         instance = this;
         modBus.addListener(this::setupCommon);
-        modBus.addListener(this::setupClient);
         this.registerDeferredRegistries(modBus);
         modBus.addListener(this::registerCapabilities);
         modBus.addListener(this::addItemsToTabs);
@@ -58,10 +55,6 @@ public class Aquaculture {
     private void setupCommon(FMLCommonSetupEvent event) {
         event.enqueueWork(Hooks::load);
         event.enqueueWork(FishWeightHandler::registerFishData);
-    }
-
-    private void setupClient(FMLClientSetupEvent event) {
-        event.enqueueWork(ClientHandler::setupClient);
     }
 
     public void registerDeferredRegistries(IEventBus modBus) {

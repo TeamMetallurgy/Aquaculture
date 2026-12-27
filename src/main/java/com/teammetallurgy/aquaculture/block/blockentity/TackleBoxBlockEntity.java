@@ -10,6 +10,7 @@ import com.teammetallurgy.aquaculture.item.HookItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.ContainerUser;
 import net.minecraft.world.entity.player.Inventory;
@@ -90,6 +91,11 @@ public class TackleBoxBlockEntity extends IItemHandlerBEBase implements MenuProv
     @Override
     public AbstractContainerMenu createMenu(int windowID, @Nonnull Inventory playerInventory, @Nonnull Player player) {
         return new TackleBoxContainer(windowID, this.worldPosition, playerInventory);
+    }
+
+    @Override
+    public void writeClientSideData(@Nonnull AbstractContainerMenu menu, @Nonnull RegistryFriendlyByteBuf buffer) {
+        buffer.writeBlockPos(this.worldPosition); //Read by the client in AquaGuis
     }
 
     public static void lidAnimateTick(Level level, BlockPos pos, BlockState state, TackleBoxBlockEntity tackleBox) {

@@ -10,10 +10,10 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.ChestBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
@@ -27,7 +27,7 @@ import java.util.function.Supplier;
 public class NeptunesBountyBlock extends ChestBlock {
 
     public NeptunesBountyBlock(Supplier<BlockEntityType<? extends ChestBlockEntity>> block, BlockBehaviour.Properties properties) {
-        super(block, SoundEvents.CHEST_OPEN, SoundEvents.CHEST_CLOSE, properties.mapColor(MapColor.METAL).strength(3.5F, 8.0F).sound(SoundType.METAL));
+        super(block, SoundEvents.CHEST_OPEN, SoundEvents.CHEST_CLOSE, properties.mapColor(MapColor.METAL).strength(3.5F, 8.0F).sound(BlockSoundSets.METAL));
     }
 
     @Override

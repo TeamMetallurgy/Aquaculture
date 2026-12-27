@@ -1,6 +1,5 @@
 package com.teammetallurgy.aquaculture.client.renderer.entity.model;
 
-import net.minecraft.client.model.BabyModelTransform;
 import net.minecraft.client.model.QuadrupedModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -9,10 +8,10 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Mth;
 
 import javax.annotation.Nonnull;
-import java.util.Set;
+import java.util.Map;
 
 public class TurtleLandModel extends QuadrupedModel<LivingEntityRenderState> {
-    public static final MeshTransformer BABY_TRANSFORMER = new BabyModelTransform(false, 1.1F, 1.5F, 2.0F, 2.0F, 24, Set.of("head"));
+    public static final MeshTransformer BABY_TRANSFORMER = TurtleLandModel::createBabyMesh;
     private final ModelPart tail;
     private final ModelPart shellTop;
     private final ModelPart belly;
@@ -37,6 +36,16 @@ public class TurtleLandModel extends QuadrupedModel<LivingEntityRenderState> {
         def.addOrReplaceChild("left_front_leg", CubeListBuilder.create().texOffs(20, 0).addBox(-0.5F, -1.0F, -0.5F, 1, 2, 1), PartPose.offsetAndRotation(2.5F, 23.0F, 3.0F, 0.5235987755982988F, 0.5235987755982988F, 0.0F));
         def.addOrReplaceChild("tail", CubeListBuilder.create().texOffs(26, 0).addBox(-0.5F, -0.5F, -0.5F, 1, 1, 1), PartPose.offset(0.0F, 22.5F, 3.2F));
         return LayerDefinition.create(modelDefinition, 64, 32);
+    }
+
+    private static MeshDefinition createBabyMesh(MeshDefinition adultMesh) {
+        MeshDefinition babyMesh = new MeshDefinition();
+        for (Map.Entry<String, PartDefinition> entry : adultMesh.getRoot().getChildren()) {
+            boolean isHead = entry.getKey().equals("head");
+            PartDefinition babyPart = entry.getValue().transformed(pose -> isHead ? pose.translated(0.0F, 1.1F, 1.5F) : pose.translated(0.0F, 24.0F, 0.0F).scaled(0.5F));
+            babyMesh.getRoot().addOrReplaceChild(entry.getKey(), babyPart);
+        }
+        return babyMesh;
     }
 
     @Override

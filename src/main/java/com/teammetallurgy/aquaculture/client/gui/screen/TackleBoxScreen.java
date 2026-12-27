@@ -3,8 +3,8 @@ package com.teammetallurgy.aquaculture.client.gui.screen;
 import com.teammetallurgy.aquaculture.Aquaculture;
 import com.teammetallurgy.aquaculture.inventory.container.TackleBoxContainer;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -19,19 +19,14 @@ public class TackleBoxScreen extends AbstractContainerScreen<TackleBoxContainer>
     }
 
     @Override
-    public void extractRenderState(@Nonnull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
-        this.extractTooltip(guiGraphics, mouseX, mouseY);
+    protected void extractLabels(@Nonnull GuiGraphicsExtractor guiGraphics) {
+        guiGraphics.text(this.font, this.title, 100, 6, -12566464, false);
+        guiGraphics.text(this.font, this.playerInventoryTitle, 8, (this.imageHeight - 96 + 4), -12566464, false);
     }
 
     @Override
-    protected void extractLabels(@Nonnull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-        guiGraphics.text(this.font, this.title, 100, 6, 4210752, false);
-        guiGraphics.text(this.font, this.playerInventoryTitle, 8, (this.imageHeight - 96 + 4), 4210752, false);
-    }
-
-    @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float a) {
+    public void extractBackground(@Nonnull GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
         int x = (this.width - this.imageWidth) / 2;
         int y = (this.height - this.imageHeight) / 2;
         renderSlot(x, y, 0, 0, this.imageWidth, this.imageHeight, guiGraphics);
@@ -61,10 +56,10 @@ public class TackleBoxScreen extends AbstractContainerScreen<TackleBoxContainer>
     }
 
     private void renderSlot(int x, int y, int uOffset, int vOffset, int uWidth, int vHeight, GuiGraphicsExtractor guiGraphics) {
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TACKLE_BOX_GUI, x, y, uOffset, vOffset, uWidth, vHeight, 256, 256);
+        guiGraphics.blit(GuiPipeline.TEXTURED, TACKLE_BOX_GUI, x, y, uOffset, vOffset, uWidth, vHeight, 256, 256);
     }
 
     private void renderEmptySlot(int x, int y, GuiGraphicsExtractor guiGraphics) {
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TackleBoxScreen.TACKLE_BOX_GUI, x, y, 7, 7, 18, 18, 256, 256);
+        guiGraphics.blit(GuiPipeline.TEXTURED, TackleBoxScreen.TACKLE_BOX_GUI, x, y, 7, 7, 18, 18, 256, 256);
     }
 }
