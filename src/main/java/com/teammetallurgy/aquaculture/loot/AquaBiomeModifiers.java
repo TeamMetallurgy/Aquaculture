@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.teammetallurgy.aquaculture.Aquaculture;
+import com.teammetallurgy.aquaculture.api.AquacultureAPI;
 import com.teammetallurgy.aquaculture.misc.AquaConfig;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
@@ -64,7 +65,7 @@ public class AquaBiomeModifiers {
         @Override
         public void modify(@Nonnull RegistryAccess registries, @Nonnull Holder<Biome> biome, @Nonnull Phase phase, @Nonnull ModifiableBiomeInfo.BiomeInfo.Builder builder) {
             if (phase == Phase.ADD) {
-                if (biome.tags().noneMatch(BiomeTagPredicate.INVALID_TYPES::contains)) {
+                if (!biome.is(AquacultureAPI.Tags.DEFAULT_EXCLUDED_BIOME_TAGS)) {
                     MobSpawnSettingsBuilder spawns = builder.getMobSpawnSettings();
                     for (Weighted<MobSpawnSettings.SpawnerData> spawner : this.spawners.unwrap()) {
                         EntityType<?> type = spawner.value().type();
