@@ -17,7 +17,6 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
@@ -62,15 +61,13 @@ public class AquaFishingHookRenderer extends EntityRenderer<AquaFishingHookEntit
             float bobberB = 1.0F;
             int bobberColorInt = ARGB.color(193, 38, 38);
             if (!bobberStack.isEmpty()) {
-                if (bobberStack.is(ItemTags.DYES)) {
-                    DyedItemColor dyeditemcolor = bobberStack.get(DataComponents.DYED_COLOR);
-                    if (dyeditemcolor != null) {
-                        bobberColorInt = dyeditemcolor.rgb();
-                    }
-                    bobberR = (float) (bobberColorInt >> 16 & 255) / 255.0F;
-                    bobberG = (float) (bobberColorInt >> 8 & 255) / 255.0F;
-                    bobberB = (float) (bobberColorInt & 255) / 255.0F;
+                DyedItemColor dyeditemcolor = bobberStack.get(DataComponents.DYED_COLOR);
+                if (dyeditemcolor != null) {
+                    bobberColorInt = dyeditemcolor.rgb();
                 }
+                bobberR = (float) (bobberColorInt >> 16 & 255) / 255.0F;
+                bobberG = (float) (bobberColorInt >> 8 & 255) / 255.0F;
+                bobberB = (float) (bobberColorInt & 255) / 255.0F;
             }
             vertex(vertexConsumer, pose, renderState.lightCoords, 0.0F, 0, 0, 1, bobberR, bobberG, bobberB);
             vertex(vertexConsumer, pose, renderState.lightCoords, 1.0F, 0, 1, 1, bobberR, bobberG, bobberB);
@@ -109,14 +106,12 @@ public class AquaFishingHookRenderer extends EntityRenderer<AquaFishingHookEntit
             float g = 0;
             float b = 0;
             if (!line.isEmpty()) {
-                if (line.is(ItemTags.DYES)) {
-                    DyedItemColor dyeditemcolor = line.get(DataComponents.DYED_COLOR);
-                    if (dyeditemcolor != null) {
-                        int colorInt = dyeditemcolor.rgb();
-                        r = (float) (colorInt >> 16 & 255) / 255.0F;
-                        g = (float) (colorInt >> 8 & 255) / 255.0F;
-                        b = (float) (colorInt & 255) / 255.0F;
-                    }
+                DyedItemColor dyeditemcolor = line.get(DataComponents.DYED_COLOR);
+                if (dyeditemcolor != null) {
+                    int colorInt = dyeditemcolor.rgb();
+                    r = (float) (colorInt >> 16 & 255) / 255.0F;
+                    g = (float) (colorInt >> 8 & 255) / 255.0F;
+                    b = (float) (colorInt & 255) / 255.0F;
                 }
             }
             for (int size = 0; size < 16; ++size) {
