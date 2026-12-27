@@ -3,6 +3,7 @@ package com.teammetallurgy.aquaculture.loot;
 import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.teammetallurgy.aquaculture.api.AquacultureAPI;
 import net.minecraft.advancements.criterion.MinMaxBounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -11,10 +12,8 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biome;
-import net.neoforged.neoforge.common.Tags;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
@@ -29,7 +28,6 @@ public record BiomeTagPredicate(Optional<PositionPredicate> position, Optional<L
                     .apply(rb, BiomeTagPredicate::new)
     );
     private static final HashMap<CheckType, Set<Holder<Biome>>> CACHE = new HashMap<>();
-    public static final List<TagKey<Biome>> INVALID_TYPES = Arrays.asList(BiomeTags.IS_NETHER, BiomeTags.IS_END, Tags.Biomes.IS_VOID);
 
     public boolean matches(ServerLevel serverLevel, double x, double y, double z) {
         if (this.position.isPresent() && !this.position.get().matches(x, y, z)) {
@@ -71,7 +69,7 @@ public record BiomeTagPredicate(Optional<PositionPredicate> position, Optional<L
 
             if (includeList.isEmpty() && !excludeList.isEmpty()) { //Add all tags, when only excluding biomes
                 includeList.addAll(biomeRegistry.getTags().map(HolderSet.Named::key).collect(Collectors.toSet()));
-                excludeList.addAll(INVALID_TYPES);
+                excludeList.add(AquacultureAPI.Tags.DEFAULT_EXCLUDED_BIOME_TAGS);
             }
 
             if (and) {
