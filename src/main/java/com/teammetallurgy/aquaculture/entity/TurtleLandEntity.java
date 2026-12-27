@@ -21,8 +21,6 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.pathfinder.PathType;
-import net.neoforged.neoforge.common.NeoForgeMod;
-import net.neoforged.neoforge.fluids.FluidType;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -62,11 +60,6 @@ public class TurtleLandEntity extends Animal {
     @Nullable
     public AgeableMob getBreedOffspring(@Nonnull ServerLevel world, @Nonnull AgeableMob ageableMob) {
         return (AgeableMob) this.getType().create(this.level(), EntitySpawnReason.BREEDING);
-    }
-
-    @Override
-    public boolean canDrownInFluidType(@Nonnull FluidType type) {
-        return type == NeoForgeMod.WATER_TYPE.value() ? false : super.canDrownInFluidType(type);
     }
 
     @Override

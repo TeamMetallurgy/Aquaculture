@@ -3,7 +3,6 @@ package com.teammetallurgy.aquaculture.item;
 import com.teammetallurgy.aquaculture.api.bait.IBaitItem;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -61,7 +60,7 @@ public class BaitItem extends Item implements IBaitItem {
 
     @Override
     public int getBarWidth(@Nonnull ItemStack stack) {
-        return Mth.clamp(Math.round(13.0F - getBaitDamage(stack) * 13.0F / this.durability), 0, 13);
+        return Math.clamp(Math.round(13.0F - getBaitDamage(stack) * 13.0F / this.durability), 0, 13);
     }
 
     @Override

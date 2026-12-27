@@ -26,8 +26,8 @@ public class AquaEntities {
             .noSave()
             .noSummon()
             .sized(0.25F, 0.25F)
-            .setTrackingRange(4)
-            .setUpdateInterval(5));
+            .clientTrackingRange(4)
+            .updateInterval(5));
     public static final DeferredHolder<EntityType<?>, EntityType<FishMountEntity>> FISH_MOUNT = register("fish_mount", () -> EntityType.Builder.<FishMountEntity>of(FishMountEntity::new, MobCategory.MISC)
             .sized(0.5F, 0.5F)
             .eyeHeight(0.0F));
@@ -49,7 +49,7 @@ public class AquaEntities {
 
     private static <T extends Mob> DeferredHolder<EntityType<?>, EntityType<T>> registerMob(String name, Supplier<EntityType.Builder<T>> builder) {
         DeferredHolder<EntityType<?>, EntityType<T>> entityType = register(name, builder);
-        DeferredItem<Item> spawnEggItem = AquaItems.registerWithTab(p -> new SpawnEggItem(p.spawnEgg(entityType.get())), name + "_spawn_egg");
+        DeferredItem<Item> spawnEggItem = AquaItems.registerWithTab(p -> new SpawnEggItem(p.spawns(entityType.get())), name + "_spawn_egg");
         AquaItems.SPAWN_EGGS.add(spawnEggItem);
         return entityType;
     }

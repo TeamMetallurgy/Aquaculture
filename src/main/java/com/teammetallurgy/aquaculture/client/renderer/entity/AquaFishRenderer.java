@@ -138,6 +138,7 @@ public class AquaFishRenderer extends MobRenderer<AquaFishEntity, AquaFishRender
         return new AquaFishRenderState();
     }
 
+
     @Override
     public void extractRenderState(@Nonnull AquaFishEntity fishEntity, @Nonnull AquaFishRenderState renderState, float partialTicks) {
         super.extractRenderState(fishEntity, renderState, partialTicks);

@@ -1,5 +1,6 @@
 package com.teammetallurgy.aquaculture.client;
 
+import com.mojang.serialization.MapCodec;
 import com.teammetallurgy.aquaculture.Aquaculture;
 import com.teammetallurgy.aquaculture.client.gui.screen.TackleBoxScreen;
 import com.teammetallurgy.aquaculture.client.model.NeptunesBountyModel;
@@ -18,27 +19,32 @@ import com.teammetallurgy.aquaculture.init.AquaBlockEntities;
 import com.teammetallurgy.aquaculture.init.AquaEntities;
 import com.teammetallurgy.aquaculture.init.AquaGuis;
 import com.teammetallurgy.aquaculture.init.FishRegistry;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.SpectralArrowRenderer;
 import net.minecraft.client.renderer.entity.TippableArrowRenderer;
+import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
 import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
 
-@EventBusSubscriber(modid = Aquaculture.MOD_ID, value = Dist.CLIENT)
+import javax.annotation.Nonnull;
+
+@Mod(value = Aquaculture.MOD_ID, dist = Dist.CLIENT)
 public class ClientHandler {
     public static final ModelLayerLocation NEPTUNES_BOUNTY = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Aquaculture.MOD_ID, "neptunes_bounty"), "neptunes_bounty");
     public static final ModelLayerLocation TACKLE_BOX = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Aquaculture.MOD_ID, "tackle_box"), "tackle_box");
@@ -54,38 +60,60 @@ public class ClientHandler {
     public static final Identifier FISH_MOUNT = Identifier.fromNamespaceAndPath(Aquaculture.MOD_ID, "block/fish_mount");
     public static final StandaloneModelKey<BlockStateModel> FISH_MOUNT_KEY = new StandaloneModelKey<>(() -> "aquaculture: Fish Mount");
 
-    public static void setupClient() {
-        BlockEntityRenderers.register(AquaBlockEntities.NEPTUNES_BOUNTY.get(), NeptunesBountyRenderer::new);
-        BlockEntityRenderers.register(AquaBlockEntities.TACKLE_BOX.get(), TackleBoxRenderer::new);
+    private static final DependentDeferredRegister.BlockEntityRenderers BLOCK_ENTITY_RENDERERS = DependentDeferredRegister.createBlockEntityRenderers(Aquaculture.MOD_ID);
+    private static final DependentDeferredRegister.EntityRenderers ENTITY_RENDERERS = DependentDeferredRegister.createEntityRenderers(Aquaculture.MOD_ID);
+    private static final DependentDeferredRegister.MenuScreen MENU_SCREENS = DependentDeferredRegister.createMenuScreens(Aquaculture.MOD_ID);
+    private static final DeferredRegister<MapCodec<? extends SpecialModelRenderer.Unbaked<?>>> SPECIAL_MODEL_RENDERERS = DeferredRegister.create(ClientRegistries.SPECIAL_MODEL_RENDERER_TYPE, Aquaculture.MOD_ID);
+
+    public ClientHandler(IEventBus modBus) {
+        registerBlockEntityRenderers();
+        registerEntityRenderers();
+        registerMenuScreens();
+        registerSpecialModelRenderers();
+
+        BLOCK_ENTITY_RENDERERS.register(modBus);
+        ENTITY_RENDERERS.register(modBus);
+        MENU_SCREENS.register(modBus);
+        SPECIAL_MODEL_RENDERERS.register(modBus);
+
+        modBus.addListener(ClientHandler::registerLayerDefinition);
+        modBus.addListener(ClientHandler::registerModels);
     }
 
-    @SubscribeEvent
-    public static void registerSpecialModelRenderers(RegisterSpecialModelRendererEvent event) {
-        event.register(Identifier.fromNamespaceAndPath(Aquaculture.MOD_ID, "neptunes_bounty"), NeptunesBountySpecialRenderer.Unbaked.MAP_CODEC);
-        event.register(Identifier.fromNamespaceAndPath(Aquaculture.MOD_ID, "tackle_box"), TackleBoxSpecialRenderer.Unbaked.MAP_CODEC);
+    private static void registerBlockEntityRenderers() {
+        BLOCK_ENTITY_RENDERERS.registerRenderer(AquaBlockEntities.NEPTUNES_BOUNTY, NeptunesBountyRenderer::new);
+        BLOCK_ENTITY_RENDERERS.registerRenderer(AquaBlockEntities.TACKLE_BOX, TackleBoxRenderer::new);
     }
 
-    @SubscribeEvent
-    public static void registerMenuScreen(RegisterMenuScreensEvent event) {
-        event.register(AquaGuis.TACKLE_BOX.get(), TackleBoxScreen::new);
+    private static void registerSpecialModelRenderers() {
+        SPECIAL_MODEL_RENDERERS.register("neptunes_bounty", () -> NeptunesBountySpecialRenderer.Unbaked.MAP_CODEC);
+        SPECIAL_MODEL_RENDERERS.register("tackle_box", () -> TackleBoxSpecialRenderer.Unbaked.MAP_CODEC);
     }
 
-    @SubscribeEvent
-    public static void registerEntityRenders(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(AquaEntities.BOBBER.get(), AquaFishingHookRenderer::new);
+    private static void registerMenuScreens() {
+        MENU_SCREENS.registerScreen(AquaGuis.TACKLE_BOX, TackleBoxScreen::new);
+    }
+
+    private static void registerEntityRenderers() {
+        ENTITY_RENDERERS.registerRenderer(AquaEntities.BOBBER, AquaFishingHookRenderer::new);
         for (DeferredHolder<EntityType<?>, EntityType<AquaFishEntity>> fish : FishRegistry.fishEntities) {
-            event.registerEntityRenderer(fish.get(), AquaFishRenderer::new);
+            ENTITY_RENDERERS.registerRenderer(fish, new EntityRendererProvider<>() {
+                @Override
+                @Nonnull
+                public EntityRenderer<AquaFishEntity, ?> create(@Nonnull Context context) {
+                    return new AquaFishRenderer(context);
+                }
+            });
         }
-        event.registerEntityRenderer(AquaEntities.WATER_ARROW.get(), TippableArrowRenderer::new);
-        event.registerEntityRenderer(AquaEntities.SPECTRAL_WATER_ARROW.get(), SpectralArrowRenderer::new);
-        event.registerEntityRenderer(AquaEntities.BOX_TURTLE.get(), TurtleLandRenderer::new);
-        event.registerEntityRenderer(AquaEntities.ARRAU_TURTLE.get(), TurtleLandRenderer::new);
-        event.registerEntityRenderer(AquaEntities.STARSHELL_TURTLE.get(), TurtleLandRenderer::new);
-        event.registerEntityRenderer(AquaEntities.FISH_MOUNT.get(), FishMountRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(AquaEntities.WATER_ARROW, TippableArrowRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(AquaEntities.SPECTRAL_WATER_ARROW, SpectralArrowRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(AquaEntities.BOX_TURTLE, TurtleLandRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(AquaEntities.ARRAU_TURTLE, TurtleLandRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(AquaEntities.STARSHELL_TURTLE, TurtleLandRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(AquaEntities.FISH_MOUNT, FishMountRenderer::new);
     }
 
-    @SubscribeEvent
-    public static void registerLayerDefinition(EntityRenderersEvent.RegisterLayerDefinitions event) {
+    private static void registerLayerDefinition(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(NEPTUNES_BOUNTY, NeptunesBountyModel::createSingleBodyLayer);
         event.registerLayerDefinition(TACKLE_BOX, TackleBoxModel::createLayer);
         event.registerLayerDefinition(TURTLE_LAND_LAYER, TurtleLandModel::createBodyLayer);
@@ -99,8 +127,7 @@ public class ClientHandler {
         event.registerLayerDefinition(JELLYFISH_MODEL, JellyfishModel::createBodyLayer);
     }
 
-    @SubscribeEvent
-    public static void registerModels(ModelEvent.RegisterStandalone event) {
+    private static void registerModels(ModelEvent.RegisterStandalone event) {
         event.register(FISH_MOUNT_KEY, SimpleUnbakedStandaloneModel.blockStateModel(FISH_MOUNT));
     }
 }
