@@ -45,6 +45,7 @@ public class AquacultureAPI {
 
         public static final TagKey<Biome> IS_TWILIGHT = biomeTag("c","is_twilight");
         public static final TagKey<Biome> EMPTY = biomeTag("aquaculture","empty");
+        public static final TagKey<Biome> DEFAULT_EXCLUDED_BIOME_TAGS = biomeTag(Aquaculture.MOD_ID, "default_excluded_biome_tags");
 
         public static TagKey<Item> tag(String modID, String name) {
             return ItemTags.create(Identifier.fromNamespaceAndPath(modID, name));
